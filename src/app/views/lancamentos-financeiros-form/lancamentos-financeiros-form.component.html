@@ -8,18 +8,18 @@
 
   <div class="conteudoFixo">
     <header class="header-system-ui">
-      <nav class="navbar navbar-expand-lg navbar-light bg-light rounded">
-        <div class="col-auto">
+      <nav class="navbar navbar-expand-lg navbar-light bg-light rounded dashboard-header">
+        <div class="col-auto dashboard-brand-icon">
           <i class="fa fa-line-chart icon-24"></i>
         </div>
 
-        <div>
+        <div class="dashboard-brand-copy">
           <h5>Minhas Despesas Mensais</h5>
           <h5 class="admin-label">Administrador</h5>
         </div>
 
-        <hr>
-        <div class="d-grid gap-2 d-md-block btn-group-sm toolbar-acoes"
+        <hr class="dashboard-header-divider">
+        <div class="d-grid gap-2 d-md-block btn-group-sm toolbar-acoes dashboard-toolbar"
           [class.acoes-expandidas]="acoesCabecalhoExpandidas">
           <button *ngIf="isMobile" type="button" class="btn btn-sm btn-outline-secondary toolbar-expander"
             (click)="alternarAcoesCabecalho()" [attr.aria-expanded]="acoesCabecalhoExpandidas">
@@ -58,7 +58,7 @@
           </div>
         </div>
 
-        <div class="row filtro-mes-ano" [formGroup]="pesquisaForm">
+        <div class="row filtro-mes-ano dashboard-filters" [formGroup]="pesquisaForm">
           <div class="col-lg-6 col-md-3 col-sm-12 p-0.3">
             <select class="form-control search-slt select-mes-width" formControlName="cbMes">
               <option value="01">Janeiro</option>
@@ -97,7 +97,7 @@
         <div class="row">
           <!-- Saldo Positivo Mês -->
           <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-left-receita shadow h-100 py-0">
+            <div class="card border-left-receita shadow h-100 py-0 summary-card summary-card-receita">
               <div class="card-body">
                 <div class="row no-gutters align-items-center">
                   <div class="col mr-4 cursor-pointer" (click)="ocultarExibirValores()"
@@ -110,8 +110,8 @@
                       </ng-container>
                     </div>
                   </div>
-                  <div class="col-auto">
-                    <i class="fa fa-dollar fa-2x text-gray-300"></i>
+                  <div class="col-auto summary-card-icon summary-card-icon-receita">
+                    <i class="fa fa-dollar summary-card-icon-glyph"></i>
                   </div>
                 </div>
               </div>
@@ -120,7 +120,7 @@
 
           <!-- Despesas -->
           <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-left-despesas shadow h-100 py-0">
+            <div class="card border-left-despesas shadow h-100 py-0 summary-card summary-card-despesas">
               <div class="card-body">
                 <div class="row no-gutters align-items-center">
                   <div class="col mr-1 cursor-pointer" (click)="ocultarExibirValores()"
@@ -134,8 +134,9 @@
                     </div>
                   </div>
 
-                  <div class="col-auto" *ngIf="exibirValores && lancamentosFinanceiros$; else oculto">
-                    <i class="fas fa-calendar fa-2x text-gray-300" title="Saldo inicial do Mês (Despesas): {{lancamentosFinanceiros$?.vlSaldoInicialMes}} R$ 
+                  <div class="col-auto summary-card-icon summary-card-icon-despesas"
+                    *ngIf="exibirValores && lancamentosFinanceiros$; else oculto">
+                    <i class="fas fa-calendar summary-card-icon-glyph" title="Saldo inicial do Mês (Despesas): {{lancamentosFinanceiros$?.vlSaldoInicialMes}} R$
      
 Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                     </i>
@@ -164,7 +165,7 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
 
           <!-- Á Pagar -->
           <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-left-pendente shadow h-100 py-0">
+            <div class="card border-left-pendente shadow h-100 py-0 summary-card summary-card-pendente">
               <div class="card-body">
                 <div class="row no-gutters align-items-center">
                   <div class="col mr-1 cursor-pointer" (click)="ocultarExibirValores()"
@@ -177,8 +178,8 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                       </ng-container>
                     </div>
                   </div>
-                  <div class="col-auto">
-                    <i class="far fa-handshake fa-2x text-gray-300"></i>
+                  <div class="col-auto summary-card-icon summary-card-icon-pendente">
+                    <i class="far fa-handshake summary-card-icon-glyph"></i>
                   </div>
                 </div>
               </div>
@@ -187,7 +188,7 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
 
           <!-- Disponivel -->
           <div class="col-xl-3 col-md-6 mb-3">
-            <div class="card border-left-disponivel shadow h-100 py-0">
+            <div class="card border-left-disponivel shadow h-100 py-0 summary-card summary-card-disponivel">
               <div class="card-body">
                 <div class="row no-gutters align-items-center">
                   <div class="col mr-1 cursor-pointer" (click)="ocultarExibirValores()"
@@ -210,8 +211,8 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                       </div>
                     </span>
                   </div>
-                  <div class="col-auto">
-                    <i class="fa fa-pie-chart fa-2x text-gray-300"></i>
+                  <div class="col-auto summary-card-icon summary-card-icon-disponivel">
+                    <i class="fa fa-pie-chart summary-card-icon-glyph"></i>
                   </div>
                 </div>
               </div>

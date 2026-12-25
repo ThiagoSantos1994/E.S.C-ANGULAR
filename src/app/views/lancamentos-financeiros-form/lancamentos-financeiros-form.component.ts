@@ -257,6 +257,15 @@ export class LancamentosFinanceirosFormComponent implements OnInit, OnDestroy {
   }
 
   carregarGrafico() {
+    if (!this.relatorioLancamentos ||
+      !Array.isArray(this.relatorioLancamentos.receitas) ||
+      !Array.isArray(this.relatorioLancamentos.despesas) ||
+      !Array.isArray(this.relatorioLancamentos.meses) ||
+      this.relatorioLancamentos.meses.length === 0) {
+      this.chartOptions = null;
+      return;
+    }
+
     let receitas = this.relatorioLancamentos.receitas;
     let despesas = this.relatorioLancamentos.despesas;
     let mesReferencia = this.relatorioLancamentos.meses;

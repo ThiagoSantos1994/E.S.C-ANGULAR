@@ -1,17 +1,16 @@
 <!-- Template Angular: login-form.component.html -->
 <section class="vh-100 login-page">
     <div class="container-fluid h-custom login-container">
-        <div class="row d-flex justify-content-center align-items-center h-100 login-content"
-            style="background-color: #677171;">
+        <div class="row d-flex justify-content-center align-items-center h-100 login-content">
             <div class="col-md-9 col-lg-6 col-xl-5 login-illustration-column">
                 <img src="https://mdbcdn.b-cdn.net/img/Photos/new-templates/bootstrap-login-form/draw2.webp"
-                    class="img-fluid" alt="Sample image">
+                    class="img-fluid" alt="Ilustração de boas-vindas">
             </div>
             <div class="col-md-8 col-lg-6 col-xl-4 offset-xl-1 login-form-column">
-                <form [formGroup]="loginForm" (submit)="login()">
+                <form class="login-card" [formGroup]="loginForm" (submit)="login()">
                     <div class="right-content">
-                        <h3 class="form-title" style="color: azure;">Olá, seja bem-vindo!</h3>
-                        <h6 class="form-title" style="color: rgb(255, 255, 255);">Digite seu usuario e senha para fazer
+                        <h3 class="form-title">Olá, seja bem-vindo!</h3>
+                        <h6 class="form-title">Digite seu usuario e senha para fazer
                             login.</h6>
                     </div>
 
@@ -20,7 +19,7 @@
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fa fa-user"></i></span>
                             </div>
-                            <input type="email" formControlName="userName" id="userName"
+                            <input type="email" formControlName="userName" id="userName" autocomplete="username"
                                 class="form-control form-control-lg" placeholder="Digite o usuario" />
                         </div>
                         <app-vmessage
@@ -35,6 +34,7 @@
                                 <span class="input-group-text"><i class="fa fa-key"></i></span>
                             </div>
                             <input type="password" formControlName="password" id="password"
+                                autocomplete="current-password"
                                 class="form-control form-control-lg" placeholder="Digite a senha" />
                         </div>
                         <app-vmessage
@@ -57,9 +57,9 @@
                             </h6>
                         </div>-->
 
-                    <div class="text-center text-lg-start mt-4 pt-2">
-                        <button type="submit" data-mdb-button-init data-mdb-ripple-init class="btn btn-primary btn-lg"
-                            style="padding-left: 2.5rem; padding-right: 2.5rem;">Entrar</button>
+                    <div class="login-submit-wrap">
+                        <button type="submit" data-mdb-button-init data-mdb-ripple-init
+                            class="btn btn-primary btn-lg login-submit">Entrar</button>
                     </div>
 
 

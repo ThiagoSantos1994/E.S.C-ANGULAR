@@ -88,8 +88,7 @@ export class HomeFormComponent implements OnInit {
     }
   }
 
-  alternarMenuLateral(event: Event) {
-    event.preventDefault();
+  alternarMenuLateral() {
     this.menuLateralAberto = !this.menuLateralAberto;
   }
 

@@ -14,11 +14,17 @@
 
 <body>
   <div class="page-wrapper chiller-theme" [class.toggled]="menuLateralAberto">
-    <a id="show-sidebar" class="btn btn-sm btn-dark" href="#" (click)="alternarMenuLateral($event)"
-      [attr.aria-expanded]="menuLateralAberto" aria-label="Alternar menu lateral">
-      <i class="fas fa-bars"></i>
-    </a>
+    <button *ngIf="!menuLateralAberto" id="show-sidebar" type="button" class="btn btn-sm btn-dark"
+      (click)="alternarMenuLateral()" aria-expanded="false" aria-controls="sidebar"
+      aria-label="Abrir menu lateral" title="Abrir menu lateral">
+      <i class="fas fa-bars" aria-hidden="true"></i>
+    </button>
     <nav id="sidebar" class="sidebar-wrapper">
+      <button *ngIf="menuLateralAberto" type="button" class="sidebar-collapse-button"
+        (click)="alternarMenuLateral()" aria-expanded="true" aria-controls="sidebar"
+        aria-label="Recolher menu lateral" title="Recolher menu lateral">
+        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+      </button>
       <div class="sidebar-content">
         <div class="sidebar-header">
           <div class="user-pic">
@@ -167,7 +173,7 @@
           <i class="fa fa-cog"></i>
           <span class="badge-sonar"></span>
         </a>-->
-        <a href="/login">
+        <a href="/login" title="Sair do sistema" aria-label="Sair do sistema">
           <i class="fa fa-power-off"></i>
         </a>
       </div>
