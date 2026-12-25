@@ -324,7 +324,7 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                           title="Criar nova receita"
                           (click)="resetModalCriarEditarReceita()" data-target="#modalCriarEditarReceita">
                           <i class="fas fa-plus"></i>
-                          <span *ngIf="lancamentosFinanceiros$.vlSaldoDisponivelMes == '0,00'"> Criar Nova Receita
+                          <span *ngIf="lancamentosFinanceiros$.vlSaldoPositivo == '0,00'"> Criar Nova Receita
                           </span>
                         </button>
                       </div>
@@ -460,7 +460,7 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                   <td colspan="7">
                     <br>
                     <span *ngIf="lancamentosFinanceiros$">
-                      <div *ngIf="lancamentosFinanceiros$.vlSaldoDisponivelMes =='0,00'">
+                      <div *ngIf="lancamentosFinanceiros$.vlSaldoPositivo =='0,00'">
                         <div class="d-grid gap-2 d-md-block btn-group-sm alert-margin">
                           <div class="alert alert-primary alert-inner-margin" role="alert">
                             <i class="fa fa-calendar-o" aria-hidden="true"></i>
@@ -471,7 +471,7 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
 
                       <div class="d-grid gap-2 d-md-block btn-group-sm btn-group-margin-custom barra-acoes-despesas"
                         aria-label="Ações de despesas" [class.acoes-visiveis]="mostrarBarraAcoesDespesas">
-                        <span *ngIf="lancamentosFinanceiros$.vlSaldoDisponivelMes !='0,00'">
+                        <span *ngIf="lancamentosFinanceiros$.vlSaldoPositivo !='0,00'">
                           <button class="btn text-white btn-nova-despesa" data-mdb-ripple-init role="button"
                             data-toggle="modal" data-target="#modalDetalheDespesasMensais" (click)="onNovaDespesa()">
                             <i class="fas fa-plus" title="Adicionar uma nova despesa"></i>
@@ -839,7 +839,7 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
               <td colspan="7">
                 <br>
                 <span *ngIf="lancamentosFinanceiros$">
-                  <div *ngIf="lancamentosFinanceiros$.vlSaldoDisponivelMes =='0,00'">
+                  <div *ngIf="lancamentosFinanceiros$.vlSaldoPositivo =='0,00'">
                     <div class="d-grid gap-2 d-md-block btn-group-sm btn-group-margin-custom">
                       <div class="alert alert-primary alert-margin-custom" role="alert">
                         <i class="fa fa-calendar-o" aria-hidden="true"></i>

@@ -34,7 +34,7 @@
                     {{lembrete.dsTituloLembrete}}
                   </option>
                 </select>
-
+                <!--
                 <details class="acoes-titulo-lembrete">
                   <summary>
                     <i class="fa fa-bars" aria-hidden="true"></i>
@@ -56,6 +56,18 @@
                     </button>
                   </div>
                 </details>
+              -->
+
+                <button class="btn text-white " data-mdb-ripple-init style="background-color: #3aad3a; width: 5%;"
+                  role="button" id="buttonAdicionar" (click)="habilitarCampos(true)">
+                  <i class="fa fa-plus" aria-hidden="true" title="Novo lembrete"></i>
+                </button>
+
+                <button class="btn text-white " data-mdb-ripple-init
+                  style="background-color: #c90d0d; width: 5%; margin-left: 0%;" role="button" id="buttonExcluir"
+                  (click)="excluirLembrete()" [disabled]="!habilitarButtonExcluir">
+                  <i class="fa fa-trash-o" aria-hidden="true" title="Excluir lembrete"></i>
+                </button>
               </div>
 
               <small class="form-text text-muted checkbox-lembretes-em-aberto">
@@ -68,7 +80,7 @@
               </small>
               <br>
               <div class="card-titulo-lembrete">
-                <small class="form-text text-muted" style="font-size: small;">
+                <small class="form-text text-muted" style="font-size: small;margin: 0.5%;">
                   Nome do Lembrete
                 </small>
                 <div class="row row-card-titulo-lembrete">
