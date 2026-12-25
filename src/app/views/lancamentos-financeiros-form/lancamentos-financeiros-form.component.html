@@ -369,8 +369,15 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                     </th>
 
                     <td *ngIf="despesa.tpLinhaSeparacao === 'N'" data-label="Total R$"
+                                class="historico-despesa-cell"
+                                [class.historico-despesa-ativo]="historicoDespesaAtiva === obterChaveHistoricoDespesa(despesa)"
                                 [attr.data-toggle]="despesa.tpLinhaSeparacao === 'N' && despesa.tpDespesaConsolidacao === 'N' ? 'modal' : null"
                                 [attr.data-target]="despesa.tpLinhaSeparacao === 'N' && despesa.tpDespesaConsolidacao === 'N' ? '#modalDetalheDespesasMensais' : null"
+                                (mouseenter)="mostrarHistoricoDespesa(despesa)"
+                                (mouseleave)="ocultarHistoricoDespesa(despesa)"
+                                (focus)="mostrarHistoricoDespesa(despesa)"
+                                (blur)="ocultarHistoricoDespesa(despesa)"
+                                tabindex="0"
                                 (click)="despesa.tpDespesaConsolidacao === 'N' 
               ? carregarDetalheDespesa(despesa.idDespesa, despesa.idDetalheDespesa, despesa.idOrdemExibicao) 
                               : carregarDespesasConsolidadas(despesa.idDespesa, despesa.idConsolidacao)">
@@ -379,6 +386,45 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                           {{ despesa.svlTotalDespesa }}
                         </ng-container>
                       </span>
+                      <div *ngIf="historicoDespesaAtiva === obterChaveHistoricoDespesa(despesa)"
+                        class="historico-despesa-popover" (click)="$event.stopPropagation()">
+                        <strong class="historico-despesa-titulo">Histórico mensal da despesa</strong>
+                        <span class="historico-despesa-unidade">Valores em R$ · deslize para ver todos os meses</span>
+                        <span *ngIf="historicoDespesasCarregando[obterChaveHistoricoDespesa(despesa)]"
+                          class="historico-despesa-mensagem">Carregando histórico...</span>
+                        <span *ngIf="historicoDespesasComErro[obterChaveHistoricoDespesa(despesa)]"
+                          class="historico-despesa-mensagem historico-despesa-erro">Não foi possível carregar o histórico.</span>
+                        <div *ngIf="historicoDespesas[obterChaveHistoricoDespesa(despesa)] as grafico"
+                          class="historico-despesa-grafico" role="img"
+                          [attr.data-historico-despesa]="obterChaveHistoricoDespesa(despesa)"
+                          aria-label="Linha do tempo dos gastos mensais">
+                          <div class="historico-despesa-timeline" [style.width.px]="grafico.largura">
+                            <svg class="historico-despesa-curva"
+                              [attr.viewBox]="'0 0 ' + grafico.largura + ' 126'" preserveAspectRatio="none"
+                              aria-hidden="true">
+                              <defs>
+                                <linearGradient id="historicoAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                                  <stop offset="0%" stop-color="#24358a" stop-opacity="0.32"></stop>
+                                  <stop offset="100%" stop-color="#24358a" stop-opacity="0.04"></stop>
+                                </linearGradient>
+                              </defs>
+                              <path [attr.d]="grafico.area" fill="url(#historicoAreaGradient)"></path>
+                              <path [attr.d]="grafico.caminho" fill="none" stroke="#24358a" stroke-width="2"></path>
+                              <g *ngFor="let mes of grafico.meses">
+                                <circle [attr.cx]="mes.x" [attr.cy]="mes.y" r="7"
+                                  [attr.fill]="mes.referencia ? '#17277d' : '#ffffff'"
+                                  [attr.stroke]="mes.referencia ? '#17277d' : '#1574df'" stroke-width="2.5"></circle>
+                              </g>
+                            </svg>
+                            <div *ngFor="let mes of grafico.meses" class="historico-despesa-mes-card"
+                              [class.historico-despesa-mes-referencia]="mes.referencia"
+                              [attr.title]="mes.label + ': ' + formatarValorHistorico(mes.valor)">
+                              <span class="historico-despesa-mes">{{ mes.label }}</span>
+                              <strong class="historico-despesa-valor">{{ formatarValorHistorico(mes.valor) }}</strong>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
                     </td>
 
                     <td class="text-right" *ngIf="despesa.tpLinhaSeparacao === 'N'" data-label="Utilização"
@@ -512,11 +558,16 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
             </div>
           </div>
           <!-- Chart Despesas -->
-          <div id="chart" *ngIf="chartOptions">
+          <div id="chart" class="grafico-despesas-card" *ngIf="chartOptions">
+            <div class="grafico-despesas-cabecalho">
+              <strong>Receitas e despesas por mês</strong>
+              <span>Comparativo dos valores mensais</span>
+            </div>
             <apx-chart [series]="chartOptions.series" [chart]="chartOptions.chart"
               [dataLabels]="chartOptions.dataLabels" [plotOptions]="chartOptions.plotOptions"
               [yaxis]="chartOptions.yaxis" [legend]="chartOptions.legend" [fill]="chartOptions.fill"
-              [stroke]="chartOptions.stroke" [tooltip]="chartOptions.tooltip" [xaxis]="chartOptions.xaxis"></apx-chart>
+              [stroke]="chartOptions.stroke" [tooltip]="chartOptions.tooltip" [xaxis]="chartOptions.xaxis"
+              [colors]="chartOptions.colors" [grid]="chartOptions.grid"></apx-chart>
           </div>
         </div>
       </div>
@@ -792,11 +843,57 @@ Total utilizado no Mês: {{lancamentosFinanceiros$?.vlSaldoUtilizadoMes}} R$">
                 </th>
 
                 <td *ngIf="despesa.tpLinhaSeparacao === 'N'" data-toggle="modal"
+                  class="historico-despesa-cell"
+                  [class.historico-despesa-ativo]="historicoDespesaAtiva === obterChaveHistoricoDespesa(despesa)"
                   data-target="#modalDetalheDespesasMensais"
+                  (mouseenter)="mostrarHistoricoDespesa(despesa, true)"
+                  (mouseleave)="ocultarHistoricoDespesa(despesa)"
+                  (focus)="mostrarHistoricoDespesa(despesa, true)"
+                  (blur)="ocultarHistoricoDespesa(despesa)"
+                  tabindex="0"
                   (click)="carregarDetalheDespesa(despesa.idDespesa, despesa.idDetalheDespesa, despesa.idOrdemExibicao)">
                   <ng-container *ngIf="exibirValores && lancamentosFinanceiros$; else oculto">
                     {{ despesa.svlTotalDespesa }}
                   </ng-container>
+                  <div *ngIf="historicoDespesaAtiva === obterChaveHistoricoDespesa(despesa)"
+                    class="historico-despesa-popover" (click)="$event.stopPropagation()">
+                    <strong class="historico-despesa-titulo">Histórico mensal da despesa</strong>
+                    <span class="historico-despesa-unidade">Valores em R$ · deslize para ver todos os meses</span>
+                    <span *ngIf="historicoDespesasCarregando[obterChaveHistoricoDespesa(despesa)]"
+                      class="historico-despesa-mensagem">Carregando histórico...</span>
+                    <span *ngIf="historicoDespesasComErro[obterChaveHistoricoDespesa(despesa)]"
+                      class="historico-despesa-mensagem historico-despesa-erro">Não foi possível carregar o histórico.</span>
+                    <div *ngIf="historicoDespesas[obterChaveHistoricoDespesa(despesa)] as grafico"
+                      class="historico-despesa-grafico" role="img"
+                      [attr.data-historico-despesa]="obterChaveHistoricoDespesa(despesa)"
+                      aria-label="Linha do tempo dos gastos mensais">
+                      <div class="historico-despesa-timeline" [style.width.px]="grafico.largura">
+                        <svg class="historico-despesa-curva"
+                          [attr.viewBox]="'0 0 ' + grafico.largura + ' 126'" preserveAspectRatio="none"
+                          aria-hidden="true">
+                          <defs>
+                            <linearGradient id="historicoAreaGradientConsolidada" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stop-color="#24358a" stop-opacity="0.32"></stop>
+                              <stop offset="100%" stop-color="#24358a" stop-opacity="0.04"></stop>
+                            </linearGradient>
+                          </defs>
+                          <path [attr.d]="grafico.area" fill="url(#historicoAreaGradientConsolidada)"></path>
+                          <path [attr.d]="grafico.caminho" fill="none" stroke="#24358a" stroke-width="2"></path>
+                          <g *ngFor="let mes of grafico.meses">
+                            <circle [attr.cx]="mes.x" [attr.cy]="mes.y" r="7"
+                              [attr.fill]="mes.referencia ? '#17277d' : '#ffffff'"
+                              [attr.stroke]="mes.referencia ? '#17277d' : '#1574df'" stroke-width="2.5"></circle>
+                          </g>
+                        </svg>
+                        <div *ngFor="let mes of grafico.meses" class="historico-despesa-mes-card"
+                          [class.historico-despesa-mes-referencia]="mes.referencia"
+                          [attr.title]="mes.label + ': ' + formatarValorHistorico(mes.valor)">
+                          <span class="historico-despesa-mes">{{ mes.label }}</span>
+                          <strong class="historico-despesa-valor">{{ formatarValorHistorico(mes.valor) }}</strong>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </td>
 
                 <td class="text-right" *ngIf="despesa.tpLinhaSeparacao === 'N'" title="> Gasto no Mês: {{despesa.svlTotalGastoMes}} R$

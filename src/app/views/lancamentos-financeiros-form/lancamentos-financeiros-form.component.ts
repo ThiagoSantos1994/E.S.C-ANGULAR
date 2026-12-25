@@ -10,6 +10,7 @@ import { CategoriaDespesasResponse } from 'src/app/core/interfaces/categoria-des
 import { ConfiguracaoLancamentos } from 'src/app/core/interfaces/configuracao-lancamentos.interface';
 import { DespesaMensal } from 'src/app/core/interfaces/despesa-mensal.interface';
 import { DespesasFixasMensais } from 'src/app/core/interfaces/despesas-fixas-mensais.interface';
+import { HistoricoSubtotalDespesa } from 'src/app/core/interfaces/historico-subtotal-despesa.interface';
 import { LancamentosFinanceiros } from 'src/app/core/interfaces/lancamentos-financeiros.interface';
 import { LancamentosMensais } from 'src/app/core/interfaces/lancamentos-mensais.interface';
 import { DetalheDespesasService } from 'src/app/core/services/detalhe-despesas.service';
@@ -46,6 +47,22 @@ export type ChartOptions = {
   legend: ApexLegend;
 };
 
+interface HistoricoDespesaMes {
+  label: string;
+  valor: number;
+  altura: number;
+  x: number;
+  y: number;
+  referencia: boolean;
+}
+
+interface HistoricoDespesaGrafico {
+  meses: HistoricoDespesaMes[];
+  largura: number;
+  caminho: string;
+  area: string;
+}
+
 @Component({
   selector: 'app-lancamentos-financeiros-form',
   templateUrl: './lancamentos-financeiros-form.component.html',
@@ -67,6 +84,10 @@ export class LancamentosFinanceirosFormComponent implements OnInit, OnDestroy {
   private relatorioLancamentos: RelatorioDespesasReceitas;
   private categoriaDespesa: CategoriaDespesasResponse;
   private _despesasCheckbox = new BehaviorSubject<LancamentosMensais[]>([]);
+  public historicoDespesaAtiva: string;
+  private historicoDespesas: { [chave: string]: HistoricoDespesaGrafico } = {};
+  private historicoDespesasCarregando: { [chave: string]: boolean } = {};
+  private historicoDespesasComErro: { [chave: string]: boolean } = {};
 
   private pesquisaForm: FormGroup;
   private checkDespesasForm: FormGroup;
@@ -240,11 +261,31 @@ export class LancamentosFinanceirosFormComponent implements OnInit, OnDestroy {
     let despesas = this.relatorioLancamentos.despesas;
     let mesReferencia = this.relatorioLancamentos.meses;
 
+    const mesesGrafico: string[] = [];
+    const coresMesesGrafico: string[] = [];
+    for (let index = 0; index < mesReferencia.length; index++) {
+      const despesaIgualOuMaiorQueReceita = despesas[index] >= receitas[index];
+      mesesGrafico.push(despesaIgualOuMaiorQueReceita ? `⚠ ${mesReferencia[index]}` : mesReferencia[index]);
+      coresMesesGrafico.push(despesaIgualOuMaiorQueReceita ? "#B42318" : "#344054");
+    }
+
     this.chartOptions = {
       chart: {
         type: "bar",
-        height: 310
+        height: Math.max(330, mesReferencia.length * 48 + 80),
+        fontFamily: "Inter, 'Segoe UI', sans-serif",
+        foreColor: "#475467",
+        background: "transparent",
+        toolbar: {
+          show: false
+        },
+        animations: {
+          enabled: true,
+          easing: "easeinout",
+          speed: 450
+        }
       },
+      colors: ["#3985F7", "#E5484D"],
       series: [
         {
           name: "Receita",
@@ -258,8 +299,13 @@ export class LancamentosFinanceirosFormComponent implements OnInit, OnDestroy {
       plotOptions: {
         bar: {
           horizontal: true,
-          columnWidth: "75%",
-          endingShape: "flat"
+          barHeight: "82%",
+          startingShape: "rounded",
+          endingShape: "rounded",
+          dataLabels: {
+            position: "center",
+            hideOverflowingLabels: true
+          }
         }
       },
       dataLabels: {
@@ -272,34 +318,102 @@ export class LancamentosFinanceirosFormComponent implements OnInit, OnDestroy {
         },
         style: {
           fontSize: "11px",
-          colors: ["#fcebebff"]
+          fontWeight: 600,
+          colors: ["#ffffff"]
+        },
+        background: {
+          enabled: false
         }
       },
       stroke: {
         show: true,
         width: 1,
-        colors: ["transparent"]
+        colors: ["#ffffff"]
       },
       xaxis: {
-        categories: mesReferencia
+        categories: mesesGrafico,
+        labels: {
+          style: {
+            colors: "#667085",
+            fontSize: "11px"
+          }
+        },
+        axisBorder: {
+          show: false
+        },
+        axisTicks: {
+          show: false
+        }
       },
       yaxis: {
-        title: {
-          text: "Despesa x Receita"
+        labels: {
+          style: {
+            colors: coresMesesGrafico,
+            fontSize: "12px",
+            fontWeight: 500
+          }
+        }
+      },
+      grid: {
+        borderColor: "#E4E7EC",
+        strokeDashArray: 4,
+        xaxis: {
+          lines: {
+            show: true
+          }
+        },
+        yaxis: {
+          lines: {
+            show: false
+          }
+        },
+        row: {
+          colors: ["#F8FAFC", "transparent"],
+          opacity: 0.6
+        },
+        padding: {
+          top: -12,
+          left: 8,
+          right: 16
         }
       },
       fill: {
-        opacity: 1,
-        colors: [
-          function ({ seriesIndex }) {
-            return seriesIndex === 0 ? "#008FFB" : "#FF0000"; // Receita = azul, Despesa = vermelho
-          }
-        ]
+        opacity: 1
+      },
+      legend: {
+        position: "bottom",
+        horizontalAlign: "center",
+        fontSize: "12px",
+        fontFamily: "Inter, 'Segoe UI', sans-serif",
+        fontWeight: 500,
+        labels: {
+          colors: "#475467"
+        },
+        markers: {
+          width: 10,
+          height: 10,
+          radius: 5,
+          fillColors: ["#3985F7", "#E5484D"]
+        },
+        itemMargin: {
+          horizontal: 14,
+          vertical: 4
+        }
       },
       tooltip: {
+        theme: "light",
+        shared: true,
+        intersect: false,
+        style: {
+          fontSize: "12px",
+          fontFamily: "Inter, 'Segoe UI', sans-serif"
+        },
         y: {
           formatter: function (val) {
-            return "R$ " + val;
+            return "R$ " + val.toLocaleString("pt-BR", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            });
           }
         }
       }
@@ -313,6 +427,172 @@ export class LancamentosFinanceirosFormComponent implements OnInit, OnDestroy {
 
   removerPorcentagem(valor: string): string {
     return valor.replace('%', '');
+  }
+
+  obterChaveHistoricoDespesa(despesa: LancamentosMensais): string {
+    return `${despesa.idDetalheDespesa}-${this.pesquisaForm.get('cbMes').value}-${this.pesquisaForm.get('cbAno').value}`;
+  }
+
+  mostrarHistoricoDespesa(despesa: LancamentosMensais, permitirDespesaConsolidada: boolean = false): void {
+    if (despesa.tpLinhaSeparacao !== 'N' ||
+      (!permitirDespesaConsolidada && despesa.tpDespesaConsolidacao !== 'N')) {
+      return;
+    }
+
+    const chave = this.obterChaveHistoricoDespesa(despesa);
+    this.historicoDespesaAtiva = chave;
+
+    if (this.historicoDespesas[chave]) {
+      this.centralizarMesReferenciaHistorico();
+      return;
+    }
+
+    if (this.historicoDespesasCarregando[chave]) {
+      return;
+    }
+
+    this.historicoDespesasCarregando[chave] = true;
+    const mesReferencia = Number(this.pesquisaForm.get('cbMes').value);
+    const anoReferencia = Number(this.pesquisaForm.get('cbAno').value);
+    this.lancamentosService.getHistoricoSubtotalDespesa(
+      despesa.idDespesa,
+      despesa.idDetalheDespesa,
+      mesReferencia,
+      anoReferencia
+    ).subscribe((res: HistoricoSubtotalDespesa[]) => {
+      if (!Array.isArray(res)) {
+        delete this.historicoDespesasCarregando[chave];
+        this.historicoDespesasComErro[chave] = true;
+        this.mensagens.enviarMensagem('A resposta do histórico da despesa é inválida.', TipoMensagem.Erro);
+        return;
+      }
+
+      const historicoRecebido = res.slice();
+      const possuiMesReferencia = historicoRecebido.some(mes =>
+        Number(mes.mes) === mesReferencia && Number(mes.ano) === anoReferencia
+      );
+
+      if (!possuiMesReferencia) {
+        historicoRecebido.push({
+          mes: mesReferencia,
+          ano: anoReferencia,
+          valorTotalDespesa: despesa.svlTotalGastoMes || 0
+        });
+      }
+
+      historicoRecebido.sort((a, b) =>
+        (Number(a.ano) * 12 + Number(a.mes)) - (Number(b.ano) * 12 + Number(b.mes))
+      );
+
+      const historico: HistoricoDespesaMes[] = [];
+      for (let index = 0; index < historicoRecebido.length; index++) {
+        const mes = historicoRecebido[index];
+        historico.push({
+          label: this.formatarMesHistorico(mes.mes, mes.ano),
+          valor: this.converterValorHistorico(mes.valorTotalDespesa),
+          altura: 0,
+          x: 0,
+          y: 0,
+          referencia: Number(mes.mes) === mesReferencia && Number(mes.ano) === anoReferencia
+        });
+      }
+
+      const maiorValor = historico.reduce((maior, mes) => Math.max(maior, mes.valor), 0);
+      const meses = historico.map((mes, index) => ({
+        ...mes,
+        altura: maiorValor === 0 ? 0 : (mes.valor / maiorValor) * 100,
+        x: (index * 96) + 44,
+        y: 104 - ((maiorValor === 0 ? 0 : mes.valor / maiorValor) * 52),
+        referencia: mes.referencia
+      }));
+      const caminho = this.gerarCurvaHistorico(meses);
+
+      this.historicoDespesas[chave] = {
+        meses,
+        largura: meses.length * 96,
+        caminho,
+        area: `${caminho} L ${meses[meses.length - 1].x} 126 L ${meses[0].x} 126 Z`
+      };
+      delete this.historicoDespesasCarregando[chave];
+      delete this.historicoDespesasComErro[chave];
+      this.centralizarMesReferenciaHistorico();
+    }, error => {
+      delete this.historicoDespesasCarregando[chave];
+      this.historicoDespesasComErro[chave] = true;
+      handleApiError(error, this.mensagens, 'Ocorreu um erro ao carregar o histórico desta despesa.');
+    });
+  }
+
+  ocultarHistoricoDespesa(despesa: LancamentosMensais): void {
+    const chave = this.obterChaveHistoricoDespesa(despesa);
+    if (this.historicoDespesaAtiva === chave) {
+      this.historicoDespesaAtiva = null;
+    }
+  }
+
+  formatarValorHistorico(valor: number): string {
+    return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  private centralizarMesReferenciaHistorico(): void {
+    setTimeout(() => {
+      const viewports = document.getElementsByClassName('historico-despesa-grafico');
+      for (let index = 0; index < viewports.length; index++) {
+        const viewport = viewports[index] as HTMLElement;
+        if (viewport.getAttribute('data-historico-despesa') !== this.historicoDespesaAtiva) {
+          continue;
+        }
+
+        const mesReferencia = viewport.querySelector('.historico-despesa-mes-referencia') as HTMLElement;
+
+        if (!mesReferencia || viewport.clientWidth === 0) {
+          continue;
+        }
+
+        const posicaoCentralizada = mesReferencia.offsetLeft -
+          ((viewport.clientWidth - mesReferencia.offsetWidth) / 2);
+        viewport.scrollLeft = Math.max(
+          0,
+          Math.min(posicaoCentralizada, viewport.scrollWidth - viewport.clientWidth)
+        );
+      }
+    }, 0);
+  }
+
+  private formatarMesHistorico(mes: number, ano: number): string {
+    const data = new Date(ano, mes - 1, 1);
+    return `${data.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}/${ano.toString().slice(-2)}`;
+  }
+
+  private gerarCurvaHistorico(meses: HistoricoDespesaMes[]): string {
+    let caminho = `M ${meses[0].x} ${meses[0].y}`;
+
+    for (let index = 1; index < meses.length; index++) {
+      const anterior = meses[index - 1];
+      const atual = meses[index];
+      const meioX = (anterior.x + atual.x) / 2;
+      caminho += ` C ${meioX} ${anterior.y}, ${meioX} ${atual.y}, ${atual.x} ${atual.y}`;
+    }
+
+    return caminho;
+  }
+
+  private converterValorHistorico(valor: string | number): number {
+    if (typeof valor === 'number') {
+      return isFinite(valor) ? valor : 0;
+    }
+
+    if (!valor) {
+      return 0;
+    }
+
+    const valorLimpo = valor.toString().replace(/[^\d,.-]/g, '');
+    const normalizado = valorLimpo.indexOf(',') >= 0
+      ? valorLimpo.replace(/\./g, '').replace(',', '.')
+      : valorLimpo;
+    const resultado = Number(normalizado);
+
+    return isFinite(resultado) ? resultado : 0;
   }
 
   carregarDespesasConsolidadas(idDespesa: string, idDespesaConsolidacao: string) {

@@ -7,6 +7,7 @@ import { CategoriaDespesasResponse } from '../interfaces/categoria-despesa-respo
 import { ConfiguracaoLancamentos } from '../interfaces/configuracao-lancamentos.interface';
 import { DespesaMensal } from '../interfaces/despesa-mensal.interface';
 import { DespesasFixasMensais } from '../interfaces/despesas-fixas-mensais.interface';
+import { HistoricoSubtotalDespesa } from '../interfaces/historico-subtotal-despesa.interface';
 import { LancamentosFinanceiros } from '../interfaces/lancamentos-financeiros.interface';
 import { LancamentosMensais } from '../interfaces/lancamentos-mensais.interface';
 import { StringResponse } from '../interfaces/string-response.interface.';
@@ -54,6 +55,24 @@ export class LancamentosFinanceirosService {
       tap(res => {
         this.lancamentosFinanceirosDomain.setLancamentos(res);
       })
+    );
+  }
+
+  getHistoricoSubtotalDespesa(
+    idDespesa: number,
+    idDetalheDespesa: number,
+    mesReferencia: number,
+    anoReferencia: number
+  ): Observable<HistoricoSubtotalDespesa[]> {
+    const params = new HttpParams()
+      .set('idDespesa', idDespesa.toString())
+      .set('idDetalheDespesa', idDetalheDespesa.toString())
+      .set('mesReferencia', mesReferencia.toString())
+      .set('anoReferencia', anoReferencia.toString());
+
+    return this.http.get<HistoricoSubtotalDespesa[]>(
+      'springboot-esc-backend/api/lancamentosFinanceiros/despesasMensais/historicoSubtotais/consultar',
+      { params, headers: this.getHeaders() }
     );
   }
 

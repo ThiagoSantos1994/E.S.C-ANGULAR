@@ -11,6 +11,7 @@ export interface LancamentosMensais{
     vlTotalDespesa: number;
     vlTotalDespesaPendente: number;
     vlTotalDespesaPaga: number;
+    svlTotalGastoMes?: string | number;
     percentualUtilizacao: string;
     percentualReceita: string;
     statusPercentualReceita: string;
